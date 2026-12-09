@@ -23,14 +23,16 @@
     header p { margin:10px 0 0; max-width:640px; color:rgba(255,255,255,.82); font-size:14px; }
     main { position:relative; z-index:2; max-width:1180px; margin:-68px auto 32px; padding:0 20px; }
     .tabs { display:inline-flex; background:rgba(255,255,255,.96); border-radius:999px; padding:5px; box-shadow:var(--shadow); margin-bottom:20px; }
-    .tab { padding:10px 24px; border-radius:999px; cursor:pointer; color:var(--muted); font-size:14px; font-weight:700; user-select:none; }
+    .tab { padding:10px 24px; border-radius:999px; cursor:pointer; color:var(--muted); font-size:14px; font-weight:700; user-select:none; transition:.2s; }
     .tab.active { background:linear-gradient(135deg,var(--brand),var(--brand-deep)); color:#fff; box-shadow:0 6px 14px -6px rgba(194,22,60,.7); }
     .layout, .stack { display:grid; gap:20px; }
-    .card { background:var(--card); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); border:1px solid rgba(233,228,222,.7); min-width:0; }
+    .card { background:var(--card); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); border:1px solid rgba(233,228,222,.7); min-width:0; animation:rise .35s ease both; }
+    @keyframes rise { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
     .side-right { min-width:0; }
     h2 { margin:0 0 18px; font-size:15px; font-weight:800; letter-spacing:.08em; display:flex; align-items:center; gap:10px; }
     h2::before { content:""; width:5px; height:18px; background:linear-gradient(180deg,var(--brand),var(--gold)); border-radius:3px; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-top:16px; }
+    .formgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; }
     .full { grid-column:1 / -1; }
     label { display:block; font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--muted); margin-bottom:6px; }
     .stepno { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:var(--brand); color:#fff; font-size:11px; margin-right:6px; }
@@ -39,8 +41,10 @@
     select:disabled { opacity:.6; }
     select:focus, input:focus, textarea:focus { outline:none; border-color:var(--brand); background-color:#fff; box-shadow:0 0 0 4px rgba(194,22,60,.12); }
     textarea { width:100%; height:190px; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--soft); color:var(--ink); font-family:Consolas,"SF Mono",Menlo,monospace; font-size:12px; line-height:1.6; white-space:pre; overflow:auto; margin-top:10px; }
-    .btn { background:linear-gradient(135deg,var(--brand),var(--brand-deep)); color:#fff; border:0; padding:11px 22px; border-radius:12px; font-size:14px; font-weight:700; margin:14px 8px 0 0; box-shadow:0 8px 18px -8px rgba(194,22,60,.7); }
+    .btn { background:linear-gradient(135deg,var(--brand),var(--brand-deep)); color:#fff; border:0; padding:11px 22px; border-radius:12px; font-size:14px; font-weight:700; margin:14px 8px 0 0; box-shadow:0 8px 18px -8px rgba(194,22,60,.7); transition:transform .15s; }
+    .btn:hover { transform:translateY(-1px); }
     .btn.light { background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:none; }
+    .btn.danger { background:#fff; color:#b3261e; border:1px solid #f1c3c0; box-shadow:none; }
     .btn.small { padding:7px 14px; font-size:13px; margin:0; white-space:nowrap; }
 
     .seg { display:flex; background:#f1ede8; border-radius:12px; padding:4px; gap:4px; }
@@ -49,15 +53,17 @@
     .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
     .chip { border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:5px 12px; font-size:12px; font-weight:700; }
     .chip.active { background:var(--brand); border-color:var(--brand); color:#fff; }
-    .plist { margin-top:10px; max-height:320px; overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff; }
-    .pitem { padding:10px 14px; border-bottom:1px solid var(--line); cursor:pointer; border-left:4px solid transparent; }
+    .plist { margin-top:8px; max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:14px; background:#fff; }
+    .pitem { padding:11px 14px; border-bottom:1px solid var(--line); cursor:pointer; border-left:4px solid transparent; transition:.15s; }
     .pitem:last-child { border-bottom:0; }
-    .pitem:hover { background:var(--soft); }
+    .pitem:hover { background:var(--soft); border-left-color:#e8c9a0; }
     .pitem.sel { background:var(--brand-soft); border-left-color:var(--brand); }
     .pn { font-weight:700; font-size:14px; line-height:1.35; }
     .pe { font-size:12px; color:var(--muted); }
-    .pm { font-size:11px; color:#9a9396; margin-top:2px; }
-    .dot { width:8px; height:8px; border-radius:50%; background:#1f9d55; display:inline-block; margin-right:5px; }
+    .pm { font-size:11px; color:#9a9396; margin-top:4px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; }
+    .cd { font-family:Consolas,"SF Mono",Menlo,monospace; font-size:11px; font-weight:700; background:#f4efe9; color:var(--brand-deep); padding:1px 7px; border-radius:6px; }
+    .nw { font-size:10px; font-weight:800; letter-spacing:.06em; color:#fff; background:linear-gradient(135deg,#e0a63a,#c2163c); padding:1px 8px; border-radius:999px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#1f9d55; display:inline-block; margin-right:1px; }
     .dot.off { background:#9a9396; }
     .pempty { padding:18px; text-align:center; color:var(--muted); font-size:13px; }
     .psel { border:1px solid #f0c9d2; background:var(--brand-soft); border-radius:14px; padding:12px 14px; display:flex; gap:12px; align-items:center; justify-content:space-between; }
@@ -153,12 +159,23 @@
     .ok::before { content:"✓"; background:#1f9d55; }
     .hint { font-size:12px; color:var(--muted); margin-top:6px; line-height:1.6; }
     #result > .hint { margin-top:12px; padding:10px 14px; background:var(--soft); border-radius:10px; }
+
+    /* 管理員 */
+    .lock { max-width:440px; margin:20px auto; text-align:center; padding:34px 30px; }
+    .lock h3 { margin:14px 0 4px; font-size:20px; }
+    .lock input { margin-top:12px; text-align:center; letter-spacing:.1em; }
+    .lockico { width:64px; height:64px; margin:0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; background:linear-gradient(135deg,var(--brand),var(--brand-deep)); box-shadow:0 14px 26px -12px rgba(194,22,60,.8); }
+    .adminbar .abtop { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }
+    .adminbar .abtns { display:flex; flex-wrap:wrap; gap:8px; }
+    .adminbar .st { display:flex; align-items:center; gap:8px; font-weight:800; }
+    .adminbar .st .tag { margin:0; }
+    .sep { border:0; border-top:1px dashed var(--line); margin:22px 0 16px; }
+    .subt { font-size:13px; font-weight:800; margin:0 0 10px; color:var(--brand-deep); }
     footer { max-width:1180px; margin:0 auto; padding:0 20px 36px; font-size:12px; color:var(--muted); text-align:center; }
     .hidden { display:none !important; }
     @media (min-width:980px) { .layout { grid-template-columns:400px minmax(0,1fr); align-items:start; } .info .remark ul { columns:2; column-gap:32px; } }
     @media (max-width:640px) {
       header { padding:22px 18px 96px; } header h1 { font-size:27px; } main { padding:0 14px; } .card, .info { padding:18px; } .tab { padding:9px 16px; } .stat.main .v { font-size:30px; }
-      /* 手機：結果表格改為逐年卡片，不用橫向拖動 */
       #result .scroll { overflow:visible; border:0; box-shadow:none; border-radius:0; }
       #result table { background:transparent; }
       #result thead { display:none; }
@@ -192,8 +209,8 @@
   </header>
   <main>
     <div class="tabs">
-      <div class="tab active" data-tab="calc" data-i="tabCalc"></div>
-      <div class="tab" data-tab="data" data-i="tabData"></div>
+      <div class="tab active" data-tab="calc"><span data-i="tabCalc"></span></div>
+      <div class="tab" data-tab="data"><span data-i="tabData"></span><span id="lockIco"></span></div>
     </div>
 
     <section id="calc" class="layout">
@@ -209,6 +226,7 @@
           </div>
           <div class="chips" id="chips"></div>
           <input id="q" type="search" data-ph="search">
+          <div class="hint" data-i="sortHint"></div>
           <div class="plist" id="plist"></div>
         </div>
         <div class="grid">
@@ -246,28 +264,96 @@
     </section>
 
     <section id="data" class="stack hidden">
-      <div class="card">
-        <h2 data-i="hChecks"></h2>
-        <div class="hint" id="dataEnNote"></div>
-        <div id="checks"></div>
+      <!-- 鎖定畫面 -->
+      <div class="card lock" id="lockView">
+        <div class="lockico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <h3 id="lockTitle"></h3>
+        <div class="hint" id="lockDesc"></div>
+        <input id="pw1" type="password" autocomplete="current-password" placeholder="管理員密碼">
+        <input id="pw2" type="password" autocomplete="new-password" placeholder="再次輸入密碼" class="hidden">
+        <button class="btn" id="lockBtn"></button>
+        <div id="lockMsg"></div>
+        <div class="hint zt" style="margin-top:16px">密碼只以 PBKDF2 雜湊儲存在這部裝置，備份檔以 AES-256-GCM 加密。要令所有使用者都不能改動資料，請只由管理員上載 data.js。</div>
       </div>
-      <div class="card">
-        <h2 data-i="hList"></h2>
-        <div class="scroll" id="list"></div>
-      </div>
-      <div class="card">
-        <h2 data-i="hMaster"></h2>
-        <div class="hint" data-i="masterHint1"></div>
-        <div class="hint" data-i="masterHint2"></div>
-        <textarea id="pText"></textarea>
-      </div>
-      <div class="card">
-        <h2 data-i="hRates"></h2>
-        <div class="hint" data-i="ratesHint"></div>
-        <textarea id="rText"></textarea>
-        <button id="save" class="btn" data-i="save"></button>
-        <button id="reset" class="btn light" data-i="reset"></button>
-        <div id="saveMsg"></div>
+
+      <!-- 管理員介面 -->
+      <div id="adminView" class="stack hidden">
+        <div class="card adminbar">
+          <div class="abtop">
+            <div class="st"><span class="dot"></span><span class="zt">管理員模式已解鎖</span><span class="tag" id="srcTag"></span></div>
+            <div class="abtns">
+              <button class="btn small" id="expJs"><span class="zt">匯出 data.js</span></button>
+              <button class="btn light small" id="bkExport"><span class="zt">加密備份</span></button>
+              <button class="btn light small" id="bkImport"><span class="zt">還原備份</span></button>
+              <button class="btn light small" id="lockNow"><span class="zt">鎖定</span></button>
+            </div>
+          </div>
+          <input type="file" id="restoreFile" class="hidden" accept=".json,application/json">
+          <div class="hint zt">按「更新資料」只會改動這部裝置；要令所有使用者看到新資料，請按「匯出 data.js」，再用匯出的檔案覆蓋網站上的舊 data.js。</div>
+          <div id="adminMsg"></div>
+          <details class="fx" style="margin-top:14px">
+            <summary class="zt">修改管理員密碼</summary>
+            <div class="formgrid" style="margin-top:10px">
+              <div><label class="zt">舊密碼</label><input id="cpOld" type="password" autocomplete="current-password"></div>
+              <div><label class="zt">新密碼（至少 8 個字元）</label><input id="cpNew" type="password" autocomplete="new-password"></div>
+              <div><label class="zt">再次輸入新密碼</label><input id="cpNew2" type="password" autocomplete="new-password"></div>
+            </div>
+            <button class="btn light small" id="cpBtn" style="margin-top:12px"><span class="zt">更改密碼</span></button>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2 data-i="hChecks"></h2>
+          <div class="hint" id="dataEnNote"></div>
+          <div id="checks"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="zt">快速新增</h2>
+          <div class="hint zt">新增後會加入下方的產品主檔及佣金率表，按「更新資料」才會生效。代碼由系統按推出日期自動編號（同類別內越早推出數字越小）。</div>
+          <div class="subt zt" style="margin-top:16px">① 新增產品</div>
+          <div class="formgrid">
+            <div><label class="zt">類別</label><select id="nCat"></select></div>
+            <div><label class="zt">中文名稱</label><input id="nZh"></div>
+            <div><label class="zt">英文名稱</label><input id="nEn"></div>
+            <div><label class="zt">產品狀況</label><select id="nSt"><option value="現有產品" class="zt">現有產品</option><option value="停售" class="zt">停售</option></select></div>
+            <div><label class="zt">推出日期</label><input id="nLaunch" type="month" placeholder="2026-12"></div>
+            <div><label class="zt">停售日期</label><input id="nStop" type="month" placeholder="（沒有可留空）"></div>
+            <div><label class="zt">指定產品（額外 10%）</label><select id="nSp"><option value="N" class="zt">否</option><option value="Y" class="zt">是</option></select></div>
+            <div class="full"><label class="zt">備註（多項用「；」分隔）</label><input id="nRemark"></div>
+          </div>
+          <button class="btn" id="addP"><span class="zt">加入產品主檔</span></button>
+          <hr class="sep">
+          <div class="subt zt">② 新增佣金率行</div>
+          <div class="formgrid">
+            <div class="full"><label class="zt">產品</label><select id="nCode"></select></div>
+            <div><label class="zt">繳付年期</label><input id="nTerm" placeholder="10、整付、每年續保、至85歲"></div>
+            <div><label class="zt">年齡下限</label><input id="nMin" type="number" min="0" value="0"></div>
+            <div><label class="zt">年齡上限</label><input id="nMax" type="number" min="0" value="65"></div>
+            <div class="full"><label class="zt">各年佣金率（逗號分隔，由第 1 年開始）</label><input id="nYears" placeholder="例如：29, 5, 3, 3, 3, 3"></div>
+          </div>
+          <button class="btn light" id="addR"><span class="zt">加入佣金率行</span></button>
+        </div>
+
+        <div class="card">
+          <h2 data-i="hList"></h2>
+          <div class="scroll" id="list"></div>
+        </div>
+        <div class="card">
+          <h2 data-i="hMaster"></h2>
+          <div class="hint" data-i="masterHint1"></div>
+          <div class="hint" data-i="masterHint2"></div>
+          <div class="hint" data-i="masterHint3"></div>
+          <textarea id="pText"></textarea>
+        </div>
+        <div class="card">
+          <h2 data-i="hRates"></h2>
+          <div class="hint" data-i="ratesHint"></div>
+          <textarea id="rText"></textarea>
+          <button id="save" class="btn" data-i="save"></button>
+          <button id="reset" class="btn danger" data-i="reset"></button>
+          <div id="saveMsg"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -276,7 +362,7 @@
   <script src="data.js"></script>
   <script>
     const HAS_DEF = typeof DEF_P !== "undefined" && typeof DEF_R !== "undefined";
-    const KEY_P = "comm_products_v34", KEY_R = "comm_rates_v34", KEY_LANG = "comm_lang", KEY_FXURL = "comm_fx_url", KEY_CUR = "comm_cur";
+    const KEY_P = "comm_products_v34", KEY_R = "comm_rates_v34", KEY_LANG = "comm_lang", KEY_FXURL = "comm_fx_url", KEY_CUR = "comm_cur", KEY_ADM = "comm_admin_v1";
     const FX_DEFAULT_URL = "https://lucaschan729.github.io/fx/rates.json";
     const $ = id => document.getElementById(id);
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -288,11 +374,13 @@
     const termLimit = s => { const m = /^至\s*(\d+)\s*歲/.exec(s || ""); return m ? Number(m[1]) : 0; };
     const cleanDate = s => (!s || /^[-–—]+$/.test(s)) ? "" : s;
     const rangeLabel = r => r.min === r.max ? String(r.min) : r.min + "–" + r.max;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
     const store = {
       get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } },
-      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+      del(k) { try { localStorage.removeItem(k); } catch (e) {} },
+      has(k) { try { return localStorage.getItem(k) !== null; } catch (e) { return false; } }
     };
-    // 金額輸入框：自動加千位逗號
     function fmtAmount(el) {
       let v = el.value.replace(/[^\d.]/g, "");
       const i = v.indexOf(".");
@@ -301,6 +389,60 @@
       p[0] = p[0].replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
       el.value = p.join(".");
     }
+
+    /* ===== 產品代碼自動編號（按推出日期，越早數字越小） ===== */
+    const PFX = { "投資相連": "ILP", "個人意外": "PA", "萬用壽險": "UL", "醫療": "MD", "終身及儲蓄壽險": "SV", "危疾": "CI", "嚴重程度健康保障": "SH" };
+    const PRE_ORDER = ["ILP", "PA", "UL", "MD", "SV", "CI", "SH"];
+    // 新產品代碼欄可填臨時代碼，例如 SV*1（字首 + * + 任意字）；更新資料時會自動換成正式編號，佣金率表及備註內的代碼同步更新
+    function normalizeData(pText, rText) {
+      const items = [];
+      pText.split(/\r?\n/).forEach((l, i) => {
+        if (!l.trim()) return;
+        const c = l.split("\t");
+        if (c[0].trim() === "產品代碼") return;
+        const old = c[0].trim(), star = old.indexOf("*");
+        let pre = (star >= 0 ? old.slice(0, star) : ((/^[A-Za-z]+/.exec(old) || [""])[0])).replace(/[^A-Za-z]/g, "").toUpperCase();
+        if (!pre) pre = PFX[(c[3] || "").trim()] || "XX";
+        const m = /(\d+)$/.exec(old);
+        items.push({ c, old, pre, n: (star < 0 && m) ? parseInt(m[1], 10) : Infinity, launch: (c[11] || "").trim(), i });
+      });
+      const by = {};
+      items.forEach(it => (by[it.pre] = by[it.pre] || []).push(it));
+      const pres = Object.keys(by).sort((a, b) => {
+        const x = PRE_ORDER.indexOf(a), y = PRE_ORDER.indexOf(b);
+        return ((x < 0 ? 99 : x) - (y < 0 ? 99 : y)) || (a < b ? -1 : a > b ? 1 : 0);
+      });
+      const map = {}, rank = {};
+      let r = 0;
+      pres.forEach(pre => {
+        by[pre].sort((a, b) => (a.launch < b.launch ? -1 : a.launch > b.launch ? 1 : 0) || (a.n - b.n) || (a.i - b.i));
+        by[pre].forEach((it, k) => {
+          it.nc = pre + String(k + 1).padStart(2, "0");
+          if (!(it.old in map)) map[it.old] = it.nc;
+          rank[it.nc] = r++;
+        });
+      });
+      const fix = s => s.replace(/\b(ILP|PA|UL|MD|SV|CI|SH)\d{2}\b/g, m => map[m] || m);
+      const out = [];
+      pres.forEach(pre => by[pre].forEach(it => {
+        it.c[0] = it.nc;
+        if (it.c[9]) it.c[9] = fix(it.c[9]);
+        out.push(it.c.join("\t"));
+      }));
+      const rl = [];
+      rText.split(/\r?\n/).forEach((l, i) => {
+        if (!l.trim()) return;
+        const c = l.split("\t");
+        if (c[0].trim() === "產品代碼") return;
+        const o = c[0].trim();
+        c[0] = map[o] || o;
+        rl.push({ s: c.join("\t"), k: rank[c[0]] === undefined ? 1e9 : rank[c[0]], i });
+      });
+      rl.sort((a, b) => (a.k - b.k) || (a.i - b.i));
+      return { p: out.join("\n"), r: rl.map(x => x.s).join("\n"), map };
+    }
+    const monthsAgo = k => { const d = new Date(hkToday() + "T00:00:00Z"); d.setUTCMonth(d.getUTCMonth() - k); return d.toISOString().slice(0, 7); };
+    const isNew = g => !g.off && g.launch && g.launch >= monthsAgo(4);
 
     /* ===== 語言 ===== */
     let lang = store.get(KEY_LANG, "tc");
@@ -313,6 +455,7 @@
       tabCalc: "計算佣金", tabData: "佣金資料管理", hPolicy: "保單資料", hResult: "佣金結果",
       lProduct: "選擇產品", stAll: "全部", stOn: "在售", stOff: "停售", catAll: "全部類別",
       search: "搜尋產品名稱或代碼", change: "更改產品", noMatch: "沒有符合的產品，請更改篩選條件。",
+      sortHint: "按推出日期由新至舊排列；產品代碼數字越大越新。", newTag: "最新",
       noData: "未載入產品資料：請把 data.js 放在與本頁相同的資料夾，或到「佣金資料管理」貼上產品主檔和佣金率表，再按「更新資料」。",
       lTerm: "繳付年期", termPh: "請選擇繳付年期", termNone: "請先選擇產品",
       lAge: "投保年齡", ageHint: "投保時的實際年齡", agePh: "例如 35", premPh: "例如 10,000",
@@ -368,10 +511,11 @@
       tyRange: (a, b) => a === b ? "第 " + a + " 年" : "第 " + a + "–" + b + " 年", tyOpen: a => "第 " + a + " 年起",
       nYear: n => n + " 年", sepList: "、",
       hChecks: "資料檢查", hList: "產品一覽", hMaster: "產品主檔", hRates: "佣金率表", save: "更新資料", reset: "還原預設資料",
-      saved: "資料已更新，請查看上方的資料檢查結果。", resetDone: "已還原預設資料。", dataEnNote: "",
+      saved: "資料已更新，請查看上方的資料檢查結果。", resetDone: "已還原預設資料（data.js）。", dataEnNote: "",
       okMsg: (n, g, a, b, r) => "沒有發現問題：共 " + n + " 個產品代碼，合併顯示為 " + g + " 個產品（在售 " + a + "、停售 " + b + "），" + r + " 行佣金率。",
       masterHint1: "欄位次序：產品代碼、中文名稱、英文名稱、產品類別、指定產品 (Y/N)、額外佣金率、額外整付保費佣金率、Trailer Fee 年率、Trailer 起始年度、備註、產品狀況（現有產品／停售）、推出日期、停售日期、末年佣金率持續適用 (Y/N)、續保年齡上限（保費繳付至某歲的產品填該歲數；沒有則留空）、公積金率、公積金起始年度、公積金結束年度（沒有公積金則三欄留空）、超額保費佣金率（只限萬用壽險，其他留空）。可直接從 Excel 複製貼上。",
       masterHint2: "公積金如分多段，三欄各用「/」分隔而且段數相同，例如公積金率 3%/1.5%/3%、起始年度 7/11/16、結束年度 10/15/99；結束年度填 99 代表直至保費繳付期完結。同一類別內，名稱只相差結尾「（整付保費）」「（5 年繳）」「（定期保費）」等繳付方式的代碼，計算頁會自動合併成一個產品，再在「繳付年期」分開選擇。",
+      masterHint3: "產品代碼由系統按推出日期自動編號：同一類別內，越早推出數字越小（推出日期相同則維持原有次序，沒有推出日期的當作最舊）。新產品的代碼欄可填臨時代碼，例如 SV*1（類別字首 + * + 任意字），佣金率表用同一臨時代碼；按「更新資料」後會自動換成正式編號，備註內提及的代碼亦會同步更新。",
       ratesHint: "欄位次序：產品代碼、繳付年期（數字或「整付」「每年續保」「至85歲」「與保障期相同」等文字）、年齡下限、年齡上限、第1年、第2年……（年度數目不限）。其後的生效日期和備註會自動忽略。繳付年期寫成「至 X 歲」時，網站會自動按 X − 投保年齡計算繳付年數。",
       listHead: ["代碼", "中文名稱", "英文名稱", "類別", "產品狀況", "推出日期", "停售日期", "繳付年期", "投保年齡", "續保／繳費年齡上限", "額外10%", "超額保費", "額外整付", "Trailer Fee", "公積金", "末年佣金率持續"],
       trFrom: n => "（第" + n + "年起）",
@@ -383,6 +527,7 @@
       tabCalc: "Calculator", tabData: "Commission data", hPolicy: "Policy details", hResult: "Commission result",
       lProduct: "Select product", stAll: "All", stOn: "On sale", stOff: "Discontinued", catAll: "All categories",
       search: "Search product name or code", change: "Change", noMatch: "No matching product. Please change the filters.",
+      sortHint: "Newest launch first; a larger code number means a newer product.", newTag: "NEW",
       noData: "No product data loaded. Put data.js in the same folder as this page, or paste the product master and rate table in the Commission data tab and press Update data.",
       lTerm: "Premium payment term", termPh: "Select a payment term", termNone: "Select a product first",
       lAge: "Issue age", ageHint: "Actual age at issue", agePh: "e.g. 35", premPh: "e.g. 10,000",
@@ -438,8 +583,8 @@
       tyRange: (a, b) => a === b ? "Yr " + a : "Yr " + a + "–" + b, tyOpen: a => "Yr " + a + "+",
       nYear: n => n + "-year pay", sepList: ", ",
       hChecks: "Data checks", hList: "Product list", hMaster: "Product master", hRates: "Commission rate table", save: "Update data", reset: "Restore defaults",
-      saved: "Data updated. Please review the data checks above.", resetDone: "Default data restored.",
-      dataEnNote: "Field-order instructions and data-check messages are shown in Chinese.",
+      saved: "Data updated. Please review the data checks above.", resetDone: "Default data (data.js) restored.",
+      dataEnNote: "The admin area, field-order instructions and data-check messages are shown in Chinese.",
       okMsg: (n, g, a, b, r) => "No issues found: " + n + " product codes, shown as " + g + " products (" + a + " on sale, " + b + " discontinued), " + r + " rate rows.",
       listHead: ["Code", "Chinese name", "English name", "Category", "Status", "Launched", "Discontinued", "Payment term", "Issue age", "Renewal / pay-to age", "Extra 10%", "Excess premium", "Top-up", "Trailer Fee", "Provident fund", "Last rate continues"],
       trFrom: n => " (from yr " + n + ")",
@@ -565,9 +710,9 @@
         return { code: c[0], term: c[1] || "", min: num(c[2]), max: num(c[3]), years };
       });
     }
-    // 同一類別內，名稱只相差結尾繳付方式的代碼合併顯示；計算仍按原代碼
     const VAR_ZH = /（[^（）]*(整付保費|定期保費|年繳)[^（）]*）$/;
     const VAR_EN = /\s*[–-]\s*(Single Premium|[\d\/]+ Pay)$|\s*\((Regular|Single) Premium\)$/;
+    const codeNo = c => parseInt((/\d+$/.exec(c) || ["0"])[0], 10) || 0;
     function buildGroups() {
       const map = {};
       groups = [];
@@ -581,7 +726,11 @@
         if (g.members.length === 1) { g.zh = g.members[0].zh; g.en = g.members[0].en; }
         g.off = g.members.every(m => m.off);
         g.codes = g.members.map(m => m.code).join(" / ");
+        g.launch = g.members.reduce((a, m) => m.launch > a ? m.launch : a, "");
+        g.n = Math.max.apply(null, g.members.map(m => codeNo(m.code)));
       });
+      // 計算頁：最新推出的產品排最前（倒序）
+      groups.sort((a, b) => (a.launch < b.launch ? 1 : a.launch > b.launch ? -1 : 0) || (b.n - a.n));
     }
     const curGroup = () => groups.find(x => x.key === ST.g) || null;
     function groupTerms(g) {
@@ -604,6 +753,8 @@
         .forEach(c => out.push(["err", "佣金率表的產品代碼 " + c + " 不在產品主檔內"]));
       products.filter(p => !rates.some(r => r.code === p.code))
         .forEach(p => out.push(["warn", p.code + " " + p.zh + " 未有任何佣金率資料"]));
+      products.filter(p => !p.launch)
+        .forEach(p => out.push(["warn", p.code + " " + p.zh + " 未填推出日期，自動編號時會當作最舊"]));
       products.filter(p => p.status === "" && p.stop === "")
         .forEach(p => out.push(["warn", p.code + " " + p.zh + " 未填產品狀況，暫當作現有產品"]));
       products.filter(p => p.off && p.stop === "")
@@ -686,7 +837,8 @@
     function nameHtml(g) {
       const n = names(g);
       return '<div class="pn">' + esc(n[0]) + "</div>" + (n[1] ? '<div class="pe">' + esc(n[1]) + "</div>" : "") +
-        '<div class="pm"><span class="dot' + (g.off ? " off" : "") + '"></span>' + t(g.off ? "off" : "on") + " · " + esc(catLabel(g.cat)) + " · " + esc(g.codes) + "</div>";
+        '<div class="pm"><span class="dot' + (g.off ? " off" : "") + '"></span>' + t(g.off ? "off" : "on") + " · " + esc(catLabel(g.cat)) + " " +
+        g.members.map(m => '<span class="cd">' + esc(m.code) + "</span>").join("") + (isNew(g) ? ' <span class="nw">' + esc(t("newTag")) + "</span>" : "") + "</div>";
     }
     function renderPicker() {
       const g = curGroup();
@@ -742,7 +894,7 @@
         if (p.ongoing) tags += '<span class="tag blue">' + esc(t("tagOngoing")) + "</span>";
         if (limit > 0) tags += '<span class="tag purple">' + esc(t(isPayTo(term) ? "tagPayTo" : "tagRenewTo", limit)) + "</span>";
         const notes = p.remark ? p.remark.split("；").filter(x => x.trim() !== "") : [];
-        tail = '<div class="dates">' + esc(p.code) + "　｜　" + t("dLaunch") + "：" + esc(p.launch || "—") + "　｜　" + t("dStop") + "：" + esc(p.stop || "—") + "　｜　" + t("dAge") + "：" + ageRange(p.code, term) + t("ageUnit") + "</div>" +
+        tail = '<div class="dates"><span class="cd">' + esc(p.code) + "</span>　｜　" + t("dLaunch") + "：" + esc(p.launch || "—") + "　｜　" + t("dStop") + "：" + esc(p.stop || "—") + "　｜　" + t("dAge") + "：" + ageRange(p.code, term) + t("ageUnit") + "</div>" +
           (notes.length ? '<details class="remark"><summary>' + esc(t("remarkTitle", notes.length)) + "</summary>" + (t("remarkEn") ? '<div class="hint">' + esc(t("remarkEn")) + "</div>" : "") + "<ul>" +
             notes.map(x => "<li>" + esc(tx(x)) + "</li>").join("") + "</ul></details>" : "");
       }
@@ -754,7 +906,6 @@
         [1, 2, 3, 4].map((n, i) => '<li class="' + (done[i] ? "done" : (i === cur ? "now" : "")) + '"><span class="gn">' + (done[i] ? "✓" : n) + "</span>" + esc(t("g" + n)) + "</li>").join("") +
         '</ol><div class="hint">' + esc(t("g5")) + "</div></div>";
     }
-    // 表格儲存格：data-l 供手機卡片版顯示欄名
     const cell = (label, html, cls) => "<td" + (cls ? ' class="' + cls + '"' : "") + ' data-l="' + esc(label) + '">' + html + "</td>";
     function calc() {
       const g = curGroup(), tv = $("term").value, i0 = tv.indexOf("|");
@@ -786,14 +937,12 @@
         maxN = Math.max(1, limit - age);
         if (n > maxN) { n = maxN; capped = true; }
       }
-      // 貨幣
       const pol = $("polCur").value, pay = $("payCur").value;
       const conv = pol !== pay && FX.rates[pol] > 0 && FX.rates[pay] > 0;
       const k = conv ? FX.rates[pol] / FX.rates[pay] : 1;
       const M = v => sym(pol) + " " + money(v);
       const C = v => sym(pay) + " " + money(v * k);
       const X = v => conv ? '<div class="x">≈ ' + C(v) + "</div>" : "";
-      // 欄名
       const L = {
         rate: t(hasExcess ? "thRateT" : "thRate"),
         base: t(hasExcess ? "thBaseT" : "thBase") + "（" + pol + "）",
@@ -875,8 +1024,173 @@
       $("result").innerHTML = html;
     }
 
+    /* ===== 管理員：密碼、加密、備份 ===== */
+    const ADM = { unlocked: false, pw: "" };
+    let idleT = null, fails = 0;
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const b64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+    const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const ITER = 150000;
+    const hasCrypto = () => !!(window.crypto && crypto.subtle);
+    const pbkdf = (pw) => crypto.subtle.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveBits", "deriveKey"]);
+    async function hashPw(pw, salt, iter) {
+      return b64(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, await pbkdf(pw), 256));
+    }
+    async function aesKey(pw, salt, iter) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, await pbkdf(pw), { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    }
+    async function encryptText(pw, text) {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await aesKey(pw, salt, ITER), enc.encode(text));
+      return JSON.stringify({ v: 1, i: ITER, s: b64(salt), n: b64(iv), d: b64(ct) });
+    }
+    async function decryptText(pw, json) {
+      const o = JSON.parse(json);
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(o.n) }, await aesKey(pw, unb64(o.s), o.i || ITER), unb64(o.d));
+      return dec.decode(pt);
+    }
+    function getAdm() { try { return JSON.parse(localStorage.getItem(KEY_ADM) || "null"); } catch (e) { return null; } }
+    async function setPassword(pw) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      store.set(KEY_ADM, JSON.stringify({ salt: b64(salt), hash: await hashPw(pw, salt, ITER), iter: ITER }));
+    }
+    async function checkPassword(pw) {
+      const a = getAdm();
+      return !!a && (await hashPw(pw, unb64(a.salt), a.iter)) === a.hash;
+    }
+    const say = (kind, text, box) => { $(box || "adminMsg").innerHTML = '<div class="msg ' + kind + '">' + esc(tx(text)) + "</div>"; };
+    function touch() { clearTimeout(idleT); if (ADM.unlocked) idleT = setTimeout(lockNow, 10 * 60e3); }
+    function lockNow() {
+      ADM.unlocked = false; ADM.pw = ""; clearTimeout(idleT);
+      ["pw1", "pw2", "cpOld", "cpNew", "cpNew2"].forEach(id => $(id).value = "");
+      $("adminMsg").innerHTML = ""; $("saveMsg").innerHTML = "";
+      renderLock();
+    }
+    function renderLock() {
+      const a = getAdm(), un = ADM.unlocked;
+      $("lockView").classList.toggle("hidden", un);
+      $("adminView").classList.toggle("hidden", !un);
+      $("lockIco").textContent = un ? "" : " 🔒";
+      $("pw2").classList.toggle("hidden", !!a);
+      $("pw1").placeholder = tx(a ? "管理員密碼" : "設定管理員密碼（至少 8 個字元）");
+      $("lockTitle").textContent = tx(a ? "管理員驗證" : "設定管理員密碼");
+      $("lockDesc").textContent = tx(a ? "佣金資料只有管理員可以查看及改動，請輸入密碼解鎖。" : "首次使用，請先設定管理員密碼。之後要改動佣金資料都需要輸入此密碼。");
+      $("lockBtn").textContent = tx(a ? "解鎖" : "設定密碼並進入");
+      if (un) refreshAdmin();
+    }
+    function refreshAdmin() {
+      const custom = store.has(KEY_P);
+      $("srcTag").textContent = tx(custom ? "使用本機自訂資料" : "使用預設資料 (data.js)");
+      $("srcTag").className = "tag " + (custom ? "gold" : "green");
+      $("nCat").innerHTML = Object.keys(PFX).map(c => '<option value="' + esc(c) + '">' + esc(catLabel(c)) + "</option>").join("");
+      refreshRateSel();
+    }
+    function refreshRateSel() {
+      const keep = $("nCode").value;
+      $("nCode").innerHTML = parseProducts($("pText").value).map(p => '<option value="' + esc(p.code) + '">' + esc(p.code + "　" + tx(p.zh)) + "</option>").join("");
+      if (keep) $("nCode").value = keep;
+    }
+    function download(name, text, type) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: type || "text/plain" }));
+      a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+    const ymd = () => new Date().toISOString().slice(0, 10);
+
+    $("lockBtn").addEventListener("click", async () => {
+      if (!hasCrypto()) return say("err", "此瀏覽器或網址不支援加密功能，請改用 https 網址或 localhost 開啟。", "lockMsg");
+      const a = getAdm(), pw = $("pw1").value;
+      if (!a) {
+        if (pw.length < 8) return say("err", "密碼至少需要 8 個字元。", "lockMsg");
+        if (pw !== $("pw2").value) return say("err", "兩次輸入的密碼不一致。", "lockMsg");
+        await setPassword(pw);
+      } else if (!(await checkPassword(pw))) {
+        fails++; await sleep(Math.min(5000, 600 * fails));
+        return say("err", "密碼不正確。", "lockMsg");
+      }
+      fails = 0; ADM.unlocked = true; ADM.pw = pw;
+      $("pw1").value = ""; $("pw2").value = ""; $("lockMsg").innerHTML = "";
+      renderLock(); touch();
+    });
+    ["pw1", "pw2"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("lockBtn").click(); }));
+    $("lockNow").addEventListener("click", lockNow);
+    $("adminView").addEventListener("input", touch);
+    $("adminView").addEventListener("click", touch);
+
+    $("cpBtn").addEventListener("click", async () => {
+      if (!ADM.unlocked) return;
+      const o = $("cpOld").value, n = $("cpNew").value;
+      if (!(await checkPassword(o))) return say("err", "舊密碼不正確。");
+      if (n.length < 8) return say("err", "新密碼至少需要 8 個字元。");
+      if (n !== $("cpNew2").value) return say("err", "兩次輸入的新密碼不一致。");
+      await setPassword(n); ADM.pw = n;
+      ["cpOld", "cpNew", "cpNew2"].forEach(id => $(id).value = "");
+      say("ok", "管理員密碼已更改。舊密碼加密的備份檔，仍需用舊密碼還原。");
+    });
+    $("expJs").addEventListener("click", () => {
+      if (!ADM.unlocked) return;
+      const n = normalizeData($("pText").value, $("rText").value);
+      const js = "// 佣金資料，由佣金計算器匯出：" + ymd() + "\n// 產品代碼按推出日期編號（同類別內，越早推出數字越小）\nconst DEF_P = " + JSON.stringify(n.p) + ";\nconst DEF_R = " + JSON.stringify(n.r) + ";\n";
+      download("data.js", js, "text/javascript");
+      say("ok", "已匯出 data.js。請用它覆蓋網站上的舊 data.js，所有使用者才會看到新資料。");
+    });
+    $("bkExport").addEventListener("click", async () => {
+      if (!ADM.unlocked) return;
+      const n = normalizeData($("pText").value, $("rText").value);
+      const blob = await encryptText(ADM.pw, JSON.stringify({ p: n.p, r: n.r, t: new Date().toISOString() }));
+      download("commission-backup-" + ymd() + ".enc.json", blob, "application/json");
+      say("ok", "已建立加密備份，還原時需要當時的管理員密碼。");
+    });
+    $("bkImport").addEventListener("click", () => $("restoreFile").click());
+    $("restoreFile").addEventListener("change", async e => {
+      const f = e.target.files[0]; e.target.value = "";
+      if (!f || !ADM.unlocked) return;
+      const txt = await f.text();
+      let d = null;
+      try { d = JSON.parse(await decryptText(ADM.pw, txt)); }
+      catch (x) {
+        const pw = prompt(tx("備份檔密碼（建立備份時的管理員密碼）："));
+        if (!pw) return;
+        try { d = JSON.parse(await decryptText(pw, txt)); } catch (y) { return say("err", "解密失敗：密碼不正確或檔案已損毀。"); }
+      }
+      $("pText").value = d.p; $("rText").value = d.r; refreshRateSel();
+      say("ok", "已把備份載入到下方文字框，請檢查後按「更新資料」才會生效。");
+    });
+
+    /* 快速新增 */
+    $("addP").addEventListener("click", () => {
+      if (!ADM.unlocked) return;
+      const zh = $("nZh").value.trim();
+      if (!zh) return say("err", "請填寫中文名稱。");
+      const cat = $("nCat").value, pre = PFX[cat] || "XX", cur = $("pText").value.replace(/\s+$/, "");
+      let k = 1; while (cur.indexOf(pre + "*" + k + "\t") >= 0) k++;
+      const code = pre + "*" + k, sp = $("nSp").value;
+      const row = [code, zh, $("nEn").value.trim(), cat, sp, sp === "Y" ? "10%" : "0%", "0%", "0%", "", $("nRemark").value.trim(), $("nSt").value, $("nLaunch").value, $("nStop").value, "N", ""].join("\t");
+      $("pText").value = cur + (cur ? "\n" : "") + row;
+      refreshRateSel(); $("nCode").value = code;
+      if (!$("nLaunch").value) { say("warn", "已加入產品，臨時代碼 " + code + "。你沒有填推出日期，自動編號時會當作最舊，建議補上。"); return; }
+      say("ok", "已加入產品，臨時代碼 " + code + "。請繼續新增佣金率行，按「更新資料」後會自動換成正式編號。");
+    });
+    $("addR").addEventListener("click", () => {
+      if (!ADM.unlocked) return;
+      const code = $("nCode").value, term = $("nTerm").value.trim();
+      const ys = $("nYears").value.split(/[,，、\s]+/).filter(x => /^\d+(\.\d+)?%?$/.test(x));
+      if (!code) return say("err", "請先新增或選擇產品。");
+      if (!term) return say("err", "請填寫繳付年期。");
+      if (ys.length === 0) return say("err", "請填寫各年佣金率，例如 29, 5, 3, 3。");
+      const min = Math.round(num($("nMin").value)), max = Math.round(num($("nMax").value));
+      if (min > max) return say("err", "年齡下限不可大於上限。");
+      const row = [code, term, min, max].concat(ys.map(x => num(x) + "%")).join("\t");
+      const cur = $("rText").value.replace(/\s+$/, "");
+      $("rText").value = cur + (cur ? "\n" : "") + row;
+      say("ok", "已加入佣金率行：" + code + "（" + term + "）。按「更新資料」才會生效。");
+    });
+
     /* ===== 載入及事件 ===== */
     function load(pText, rText) {
+      const nz = normalizeData(pText, rText);
+      pText = nz.p; rText = nz.r;
       products = parseProducts(pText);
       rates = parseRates(rText);
       buildGroups();
@@ -885,6 +1199,7 @@
       $("rText").value = rText;
       fillTerms($("term").value);
       renderPicker(); renderChecks(); renderList(); calc();
+      if (ADM.unlocked) refreshAdmin();
     }
     function applyLang() {
       initConv();
@@ -892,13 +1207,15 @@
       document.title = t("title");
       document.querySelectorAll("[data-i]").forEach(e => { e.textContent = t(e.dataset.i); });
       document.querySelectorAll("[data-ph]").forEach(e => { e.placeholder = t(e.dataset.ph); });
+      document.querySelectorAll(".zt").forEach(e => { e.textContent = tx(e.dataset.z); });
       document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("active", b.dataset.l === lang));
       $("dataEnNote").textContent = t("dataEnNote");
       fillCur(); renderFx(true);
       fillTerms($("term").value);
-      renderPicker(); renderChecks(); renderList(); calc();
+      renderPicker(); renderChecks(); renderList(); calc(); renderLock();
     }
     window.onOpenCC = () => { initConv(); if (lang === "sc") applyLang(); };
+    document.querySelectorAll(".zt").forEach(e => { e.dataset.z = e.textContent; });
 
     $("lang").addEventListener("click", e => {
       const b = e.target.closest("button");
@@ -930,15 +1247,19 @@
       if (c && v > 0) { FX.rates[c] = v; FX.source = "manual"; renderFx(false); calc(); }
     });
     $("save").addEventListener("click", () => {
-      store.set(KEY_P, $("pText").value); store.set(KEY_R, $("rText").value);
-      load($("pText").value, $("rText").value);
-      $("saveMsg").innerHTML = '<div class="msg ok">' + esc(t("saved")) + "</div>";
+      if (!ADM.unlocked) return;
+      const n = normalizeData($("pText").value, $("rText").value);
+      store.set(KEY_P, n.p); store.set(KEY_R, n.r);
+      load(n.p, n.r);
+      const temps = Object.keys(n.map).filter(k => k.indexOf("*") >= 0).map(k => k + " → " + n.map[k]);
+      say("ok", t("saved") + (temps.length ? "　新產品正式代碼：" + temps.join("、") : ""), "saveMsg");
     });
     $("reset").addEventListener("click", () => {
-      const a = HAS_DEF ? DEF_P : "", b = HAS_DEF ? DEF_R : "";
-      store.set(KEY_P, a); store.set(KEY_R, b);
-      load(a, b);
-      $("saveMsg").innerHTML = '<div class="msg ok">' + esc(t("resetDone")) + "</div>";
+      if (!ADM.unlocked) return;
+      if (!confirm(tx("確定要放棄本機自訂資料，還原成 data.js 的預設資料嗎？"))) return;
+      store.del(KEY_P); store.del(KEY_R);
+      load(HAS_DEF ? DEF_P : "", HAS_DEF ? DEF_R : "");
+      say("ok", t("resetDone"), "saveMsg");
     });
 
     load(store.get(KEY_P, HAS_DEF ? DEF_P : ""), store.get(KEY_R, HAS_DEF ? DEF_R : ""));
