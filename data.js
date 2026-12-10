@@ -1,6 +1,7 @@
   // 佣金資料
   // 產品代碼按推出日期編號（同類別內，越早推出數字越小）
   // 2026-12-10：新增 SV07「財富恆裕」壽險計劃 (WE)、SV09「充裕未來」計劃2 (BP2)；原 SV07–SV44 順延為 SV08、SV10–SV46
+  // 2026-12-10：SV08「充裕未來」人壽保險計劃2（特級保障）改為停售（2018-03）
 
   const UL_REMARK = "基本計劃；佣金 = 目標保費 × 目標保費佣金率 + 超額保費 × 超額保費佣金率；目標保費可於建議書找到；保額層增加後按新保額層生效年期計算（網站未處理）；額外 10% 及繳付年期待確認";
   const SW_REMARK = "基本計劃；首年佣金受高投保年齡調整（66–80 歲遞減）；「AIA 健康系列」按未扣除優惠的毛保費計算佣金；Persistency, Persistency Bonus & Career Benefit 適用；公積金不適用（基本計劃）";
@@ -30,7 +31,7 @@
   const SES_REMARK = "基本計劃；整付保費；投保年齡 15 日–80 歲；High Issue Age FYC Adjustment：受保人 65 歲以上每加大一歲減 0.1%，至 75 歲為 2.5%，其後維持 2.5% 至 80 歲；Persistency & Career Benefit、Extra 10%、公積金及附加契約不適用；FYP Credit：整付保費之 15%；首年佣金調整：組別 1 (Single Premium)；名稱按產品清單，佣金頁名稱為「簡愛‧延續」保障計劃 5";
   const SER_REMARK = "基本計劃；保費繳付期 5 年（投保年齡 15 日–80 歲）或 10 年（15 日–75 歲）；High Issue Age FYC Adjustment：受保人 65 歲以上每加大一歲，5 年減 1%（至 75 歲 15%，其後維持 15% 至 80 歲）、10 年減 1.5%（至 75 歲 20%）；Persistency & Career Benefit 適用；Extra 10% 適用；公積金：5 年不適用，10 年由第 7 年開始適用，但比率文件未列，網站未計算；10 年文件只列到第 6 年佣金；附加契約的佣金網站未加入；FYP Credit：5 年為首年保費之 80%、10 年 100%；首年佣金調整：組別 3 (Regular Premium – 101 Linked and Traditional Savings)；名稱按產品清單，佣金頁名稱為「簡愛‧延續」保障計劃 5";
   const FL_REMARK = "基本計劃；保費繳付期 6 年（投保年齡 15 日–65 歲）、10 年（15 日–60 歲）、15 年或 20 年（15 日–55 歲）；文件只列到第 6 年佣金；High Issue Age FYC Adjustment：只適用於 6 年繳，受保人 60 歲以上每加大一歲減 1%（61 歲 24% 至 65 歲 20%）；Persistency & Career Benefit 適用；Extra 10% 適用；公積金適用，但比率及年度文件未列，網站未計算；附加契約的佣金網站未加入；FYP Credit：首年保費之 100%；首年佣金調整：組別 3 (Regular Premium – 101 Linked and Traditional Savings)；名稱按產品清單，佣金頁名稱為愛無憂長享計劃 5；英文名稱待補";
-  const BP_REMARK = "基本計劃；銷售地點香港／澳門；保費繳付期 5 年或 12 年（投保年齡 18–65 歲）、18 年（18–60 歲）；5 年只有第 1–5 年佣金；12 年及 18 年文件只列到第 6 年；High Issue Age FYC Reduction 不適用；Persistency & Career Benefit 適用；Extra 10% 適用；公積金：5 年不適用，12 年及 18 年由第 7 年開始適用，但比率文件未列，網站未計算；保費按吸煙狀況、性別、投保年齡及核保評級而定；最低保額 10,000 美元；設大額折扣（每千元保額調整）及健康生活折扣（18–40 歲每千元 0.30、40 歲以上 0.50），佣金按調整前或調整後保費計算待確認；附加契約的佣金網站未加入；FYP Credit：5 年為首年保費之 80%，12 年及 18 年 100%；首年佣金調整：組別 2 (Regular Premium – Life)；佣金頁的計劃名稱為 BP2 (EP)；同一文件的 BP2（5／10 年繳）另列為「充裕未來」計劃2";
+  const BP_REMARK = "基本計劃；銷售地點香港／澳門；保費繳付期 5 年或 12 年（投保年齡 18–65 歲）、18 年（18–60 歲）；5 年只有第 1–5 年佣金；12 年及 18 年文件只列到第 6 年；High Issue Age FYC Reduction 不適用；Persistency & Career Benefit 適用；Extra 10% 適用；公積金：5 年不適用，12 年及 18 年由第 7 年開始適用，但比率文件未列，網站未計算；保費按吸煙狀況、性別、投保年齡及核保評級而定；最低保額 10,000 美元；設大額折扣（每千元保額調整）及健康生活折扣（18–40 歲每千元 0.30、40 歲以上 0.50），佣金按調整前或調整後保費計算待確認；附加契約的佣金網站未加入；FYP Credit：5 年為首年保費之 80%，12 年及 18 年 100%；首年佣金調整：組別 2 (Regular Premium – Life)；佣金頁的計劃名稱為 BP2 (EP)；同一文件的 BP2（5／10 年繳）另列為「充裕未來」計劃2；已停售，停售產品清單只列「充裕未來」計劃2 (BP2)（2016-12 至 2018-03），特級保障版本假設同日停售";
   const ALS_REMARK = "基本計劃；整付保費；投保年齡 15 日–75 歲；只有首年佣金 3.5%；High Issue Age FYC Adjustment、Persistency & Career Benefit、Extra 10%、公積金及附加契約均不適用；FYP Credit：整付保費之 15%；首年佣金調整：組別 1 (Single Premium)；名稱按產品清單，佣金頁名稱為「裕滿人生」保障計劃 2";
   const ALR_REMARK = "基本計劃；保費繳付期 5 年（投保年齡 15 日–65 歲）、10 年或 18 年（15 日–60 歲）、25 年（15 日–55 歲）；5 年只有第 1–5 年佣金；10 年、18 年及 25 年文件只列到第 6 年；High Issue Age FYC Adjustment 不適用；Persistency & Career Benefit 適用；Extra 10% 適用；公積金由第 7 年開始適用，但比率文件未列，網站未計算（5 年繳是否適用待確認）；保費按吸煙狀況、性別、投保年齡及核保評級而定；附加契約的佣金網站未加入；FYP Credit：5 年為首年保費之 80%，其他 100%；首年佣金調整：組別 2 (Regular Premium – Life)；名稱按產品清單，佣金頁名稱為「裕滿人生」保障計劃 2";
   const SIS_REMARK = "基本計劃；整付保費；投保年齡 0–80 歲；只有首年佣金 2.97%；High Issue Age FYC Reduction：受保人 65 歲以上每加大一歲減 0.1%（66 歲 2.87% 至 80 歲 1.47%），文件未列下限，網站假設一直扣減至 80 歲；Persistency & Career Benefit、Extra 10%、公積金及附加契約均不適用；FYP Credit：整付保費之 15%；首年佣金調整：組別 1 Single Premium；名稱按產品清單，佣金頁名稱為「活出精彩」入息計劃（整付保費）；產品清單註明只適用於香港，文件的銷售地點為香港及澳門；推出日期按產品清單填 2013-01（整付保費版本的小冊子編號為 0513）";
@@ -155,7 +156,7 @@
     "SV05\t「裕滿人生」保險計劃2（整付保費）\tAdmire Life 2 (AL2) – Single Premium\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + ALS_REMARK + "\t現有產品\t2013-12\t\tN\t",
     "SV06\t「裕滿人生」保險計劃2（5／10／18／25 年繳）\tAdmire Life 2 (AL2) – 5/10/18/25 Pay\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + ALR_REMARK + "\t現有產品\t2013-12\t\tN\t",
     "SV07\t「財富恆裕」壽險計劃\tWealth Elite (WE)\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + WE1_REMARK + "\t停售\t2015-12\t2020-03\tN\t",
-    "SV08\t「充裕未來」人壽保險計劃2（特級保障）\tBonus Power Plan 2 – BP2 (EP) (BPEP2)\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + BP_REMARK + "\t現有產品\t2016-12\t\tN\t",
+    "SV08\t「充裕未來」人壽保險計劃2（特級保障）\tBonus Power Plan 2 – BP2 (EP) (BPEP2)\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + BP_REMARK + "\t停售\t2016-12\t2018-03\tN\t",
     "SV09\t「充裕未來」計劃2\tBonus Power Plan 2 (BP2)\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + BP2R_REMARK + "\t停售\t2016-12\t2018-03\tN\t",
     "SV10\t「充裕未來」計劃3\tBonus Power Plan 3 (BP3)\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + BP3_REMARK + "\t停售\t2018-01\t2020-07\tN\t",
     "SV11\t[友扣稅] AIA延期年金計劃\tAIA Deferred Annuity Plan (ADAP)\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + ADAP1_REMARK + "\t停售\t2019-04\t2025-01\tN\t",
