@@ -1404,14 +1404,16 @@
       if (c && v > 0) { FX.rates[c] = v; FX.source = "manual"; renderFx(false); calc(); }
     });
 
-    /* ===== 上載產品資料冊 ===== */
-    const IMP_VER = "2.1", IMP = [];
+    /* ===== 上載產品資料冊（提取規則 v2.3）===== */
+    const IMP_VER = "2.3", IMP = [];
     const PDFJS_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
     const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
     const MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
     const p2 = n => String(n).padStart(2, "0");
-    const DATE_RE = "(\\d{1,2}\\s*(?:st|nd|rd|th)?\\s*[A-Za-z]{3,9}\\.?,?\\s+\\d{4}|[A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d{4}\\s*年\\s*\\d{1,2}\\s*月(?:\\s*\\d{1,2}\\s*日)?|\\d{4}[-/]\\d{1,2}(?:[-/]\\d{1,2})?)";
+    // 中文日期容許數字之間有空格，例如「20 2 6 年 9 月 29 日」
+    const DATE_RE = "(\\d{1,2}\\s*(?:st|nd|rd|th)?\\s*[A-Za-z]{3,9}\\.?,?\\s+\\d{4}|[A-Za-z]{3,9}\\.?\\s+\\d{1,2}(?:st|nd|rd|th)?,?\\s+\\d{4}|\\d(?:\\s?\\d){3}\\s*年\\s*\\d(?:\\s?\\d)?\\s*月(?:\\s*\\d(?:\\s?\\d)?\\s*日)?|\\d{4}[-/]\\d{1,2}(?:[-/]\\d{1,2})?)";
     function toYM(s) {
+      if (/年/.test(s)) s = s.replace(/\s+/g, "");
       let m = /(\d{4})\s*年\s*(\d{1,2})\s*月/.exec(s) || /^(\d{4})[-\/](\d{1,2})/.exec(s);
       if (m) return m[1] + "-" + p2(m[2]);
       m = /(\d{1,2})\s*(?:st|nd|rd|th)?\s*([A-Za-z]{3,9})\.?,?\s+(\d{4})/.exec(s);
@@ -1421,7 +1423,16 @@
       return "";
     }
 
-    /* 提取規則 v2.1：按標籤找資料，不再依賴「附錄」位置（c: high=可靠，guess=需核對） */
+    /* 取出「附錄一」至「附錄二」之間的文字（目錄裏的「附錄一」會被跳過，取最後一個） */
+    function sliceAppendix(text) {
+      const re = /附錄一\s*[:：]\s*產品資料介紹/g; let m, last = null;
+      while ((m = re.exec(text))) last = m;
+      if (!last) return null;
+      const rest = text.slice(last.index);
+      const e = rest.search(/附錄二\s*[:：]/);
+      return e > 0 ? rest.slice(0, e) : rest;
+    }
+
     const IMPORT_RULES = {
       launch: [
         { c: "high", re: "(?:launch\\s*date|推出日期|上市日期)\\s*[:：]?\\s*" + DATE_RE },
@@ -1465,22 +1476,18 @@
         while ((x = r1.exec(w))) { const n = +(x[1] || x[2] || x[3]); if (n >= 1 && n <= 40) set.add(String(n)); }
       };
       const cut = w => w.split(/累積期|入息期|accumulation|\n\s*\d+\.\s/i)[0];
-
-      // 1. 明確標籤
       const lab = /保費繳付期|繳費期|premium\s+payment\s+(?:term|period)s?|premium\s+terms?/gi; let lm;
       while ((lm = lab.exec(text))) {
         const w = cut(text.slice(lm.index + lm[0].length, lm.index + lm[0].length + 60).replace(/^[\s:：]+/, ""));
         addFrom(w);
         if (set.size) return { v: [...set], c: "high", ev: (lm[0] + " " + w).replace(/\s+/g, " ").slice(0, 100) };
       }
-      // 2. 最低保費表（例如 GP3：Single / 3-Year / 5-Year / 10-Year）
       const mp = /minimum\s+premium|最低保費/i.exec(text);
       if (mp) {
         const w = text.slice(mp.index, mp.index + 350);
         addFrom(w);
         if (set.size) return { v: [...set], c: "guess", ev: w.replace(/\s+/g, " ").slice(0, 140) };
       }
-      // 3. 舊方法：繳費期關鍵字附近
       const kw = /(?:payment\s+(?:periods?|terms?|options?)|繳付期|繳款期|繳付年期|付款年期)/gi; let m;
       while ((m = kw.exec(text))) {
         const w = cut(text.slice(m.index + m[0].length, m.index + m[0].length + 180)).split(/。|\.\s/)[0];
@@ -1509,17 +1516,21 @@
                 .sort((a, b) => a.min - b.min);
     }
 
-    /* 佣金：按「F. 代理人佣金」整段的表格結構讀取
+    /* 佣金：讀「F. 代理人佣金」表格。會逐個「代理人佣金」試，目錄裏沒有百分比的那一個會自動跳過
        佣金：  保單年期 / 佣金 → 表頭「1  2  3 - 5」→ 數值「3.2%  不適用  不適用」
        高投保年齡：High Issue Age FYC Reduction → 「71 歲至 75 歲 … 3%」 */
     function findCommission(text) {
-      const h = /代理人佣金|Agent(?:'s)?\s+Commission|Commissions?\s*\(Agency\)/i.exec(text);
-      if (!h) return null;
-      let sec = text.slice(h.index, h.index + 1800);
+      const hre = /代理人佣金|Agent(?:'s)?\s+Commission|Commissions?\s*\(Agency\)/gi; let h;
+      while ((h = hre.exec(text))) {
+        const r = commissionAt(text.slice(h.index, h.index + 1800));
+        if (r) return r;
+      }
+      return null;
+    }
+    function commissionAt(sec) {
       const g = sec.search(/\bG\.\s*其他/); if (g > 0) sec = sec.slice(0, g);
       const hi = sec.search(/High\s+Issue\s+Age/i);
       const main = hi > 0 ? sec.slice(0, hi) : sec;
-
       const years = []; let ev = "";
       const hd = /保單年期\s*\/?\s*佣金|policy\s+year\s*\/?\s*commission/i.exec(main);
       if (hd) {
@@ -1543,7 +1554,6 @@
         if (p) { years.push(num(p[1])); ev = "代理人佣金：" + p[0]; }
       }
       if (!years.length) return null;
-
       let hiBand = null;
       if (hi >= 0) {
         const m = /(\d{2,3})\s*歲?\s*(?:至|[-–—]|to)\s*(\d{2,3})\s*歲[\s\S]{0,100}?(\d+(?:\.\d+)?)\s*%/i.exec(sec.slice(hi));
@@ -1562,7 +1572,7 @@
       };
       const en = top((text.match(/(?:[A-Z][\w&'’\-]*[ \t]+){1,6}Plan(?:[ \t]+\d{1,2}\b)?/g) || [])
         .map(s => s.replace(/^(?:(?:AIA|The|Launch|Introducing)\s+)+/, "").replace(/\s+/g, " ").trim()));
-      const zh = top((text.match(/[\u4e00-\u9fff]{3,14}(?:計劃|計划|保險)(?:\s?\d(?!\d))?/g) || [])
+      const zh = top((text.match(/[\u4e00-\u9fff]{3,14}(?:計劃|计划|保險)(?:\s?\d(?!\d))?/g) || [])
         .map(s => s.replace(/^(?:推出|發售|介紹|關於|公佈|宣佈|全新|新|將|於)+/, "").trim()));
       return { en: en.s, zh: zh.s, n: Math.min(en.n || 0, zh.n || 0) };
     }
@@ -1591,19 +1601,23 @@
         it.issues.push(["err", "讀不到足夠的文字" + (pages ? "（" + pages + " 頁）" : "") + "。這很可能是掃描圖片的 PDF，需要先做 OCR，或改用可複製文字的版本。"]);
         return it;
       }
-      // 名稱
+      // 優先在「附錄一」範圍內提取；找不到附錄才用全文
+      const A = sliceAppendix(text), S = A || text;
+      const pickS = (rules, conv) => pick(S, rules, conv) || (A ? pick(text, rules, conv) : null);
+      if (A) it.issues.push(["ok", "已找到「附錄一：產品資料介紹」，日期、年齡、繳費方式及佣金優先由附錄一提取。"]);
+      else it.issues.push(["warn", "找不到「附錄一：產品資料介紹」，改用全文提取，可能抓到其他產品的資料，請特別小心核對。"]);
+
       const nm = findNames(text);
       const en = nm.en, zh = nm.zh, nc = nm.n >= 2 ? "high" : "guess";
       const nev = [zh, en].filter(Boolean).join(" / ");
 
-      const launch = pick(text, IMPORT_RULES.launch, m => toYM(m[1]));
-      const terms = findTerms(text);
-      const age = pick(text, IMPORT_RULES.age, m => (+m[1] <= +m[2] && +m[2] <= 110) ? [+m[1], +m[2]] : null);
-      const fyc = pick(text, IMPORT_RULES.fyc, m => m[1]);
-      const cat = guessCat(text);
+      const launch = pickS(IMPORT_RULES.launch, m => toYM(m[1]));
+      const terms = findTerms(S) || (A ? findTerms(text) : null);
+      const age = pickS(IMPORT_RULES.age, m => (+m[1] <= +m[2] && +m[2] <= 110) ? [+m[1], +m[2]] : null);
+      const fyc = pickS(IMPORT_RULES.fyc, m => m[1]);
+      const cat = guessCat(S);
 
-      // 佣金行：優先讀「代理人佣金」表格，讀不到才退回 FYC 文字
-      const cm = findCommission(text);
+      const cm = findCommission(S) || (A ? findCommission(text) : null);
       let bands = [];
       if (cm) {
         const lo = age ? age.v[0] : "", topAge = age ? age.v[1] : "";
@@ -1611,7 +1625,7 @@
           ? [{ min: lo, max: cm.hi.min - 1, y: cm.years.join(", ") }, { min: cm.hi.min, max: cm.hi.max, y: String(cm.hi.y) }]
           : [{ min: lo, max: topAge, y: cm.years.join(", ") }];
       } else {
-        bands = findBands(text);
+        bands = findBands(S);
         if (!bands.length && fyc) bands = [{ min: age ? age.v[0] : "", max: age ? age.v[1] : "", y: num(fyc.v) }];
         if (bands.length && age && bands[0].min !== "" && bands[0].min > age.v[0]) bands[0].min = age.v[0];
       }
@@ -1621,22 +1635,65 @@
       const rows = [];
       (terms ? terms.v : [""]).forEach(tm => bands.forEach(b => rows.push({ term: tm, min: String(b.min), max: String(b.max), years: String(b.y) })));
 
-      // 備註
+      // 備註：按現有 data.js 的格式整理，次序固定，每項以「；」分隔（匯入時會自動接上）
       const notes = [];
-      const mp = /(?:minimum\s+(?:initial\s+)?premium|最低保費)[^0-9\n]{0,25}([\d,]{4,})\s*(USD|HKD|RMB|美元|港元)?/i.exec(text);
-      if (mp) { const cu = mp[2] || (/US\$|USD|美/i.test(mp[0]) ? "USD" : /HK\$|HKD|港/i.test(mp[0]) ? "HKD" : ""); notes.push("最低保費 " + (cu ? cu + " " : "") + mp[1]); }
-      notes.push("資料來源：" + name + "（" + ymd() + " 匯入）");
+      const clean = s => s.replace(/\s+/g, " ").replace(/；/g, ",").trim();
+      const cutAt = (s, re) => { const i = s.search(re); return i > 0 ? s.slice(0, i) : s; };
+
+      // 1. 基本計劃／附加契約
+      const bp = /基本計劃\s*\/\s*附加契約\s*(基本計劃|附加契約)/.exec(S);
+      notes.push(bp ? bp[1] : "基本計劃");
+
+      // 2. 繳費方式
+      if (terms) notes.push(terms.v.map(x => x === "整付" ? "整付保費" : "保費繳付期 " + x + " 年").join("、"));
+
+      // 3. 投保年齡
+      if (age) notes.push("投保年齡 " + age.v[0] + "–" + age.v[1] + " 歲");
+
+      // 4. 高投保年齡調整
+      if (cm && cm.hi) {
+        const hr = /High\s+Issue\s+Age\s+FYC\s+(Reduction|Adjustment)/i.exec(S);
+        notes.push("High Issue Age FYC " + (hr ? hr[1][0].toUpperCase() + hr[1].slice(1).toLowerCase() : "Reduction") + "：投保年齡 " + cm.hi.min + "–" + cm.hi.max + " 歲首年佣金為 " + cm.hi.y + "%");
+      }
+
+      // 5. 只有首年佣金
+      if (cm && cm.years.length >= 1 && cm.years.slice(1).every(v => !v)) notes.push("只有首年佣金");
+
+      // 6. 不適用項目
+      const na = [];
+      const chkNA = (re, label) => { const m = re.exec(S); if (m && /不適用/.test(m[0])) na.push(label); };
+      chkNA(/Persistency\s*&\s*Career\s*Benefit[^\n]{0,30}/i, "Persistency & Career Benefit");
+      chkNA(/Extra\s*10%[^\n]{0,20}/i, "Extra 10%");
+      chkNA(/Provident\s*Fund[^\n]{0,20}/i, "公積金");
+      chkNA(/附加契約\s*不適用/, "附加契約");
+      if (na.length) notes.push(na.join("、") + (na.length > 1 ? "均不適用" : "不適用"));
+
+      // 7. 入賬安排
+      const pcr = /(Production\s+Credit|FYP\s+Credit)\s*([^\n]{0,40})/i.exec(S);
+      if (pcr) notes.push(pcr[1].replace(/\s+/g, " ") + "：" + clean(cutAt(pcr[2], /FYC\s+Adjustment/i)));
+
+      // 8. 首年佣金調整
+      const fa = /FYC\s+Adjustment\s*([^\n]{0,60})/i.exec(S);
+      if (fa) notes.push("首年佣金調整：" + clean(fa[1]).replace(/^組別\s*(\d)\s*/, "組別 $1 "));
+
+      // 9. 最低保費（現有備註沒有這項；不需要可刪除此段）
+      const mpr = /(?:minimum\s+(?:initial\s+)?premium|最低保費)[^0-9\n]{0,25}(\d[\d ,]{2,}\d)\s*(USD|HKD|RMB|美元|港元)?/i.exec(S);
+      if (mpr) {
+        const amt = Number(mpr[1].replace(/[\s,]/g, "")).toLocaleString("en-US");
+        const cu = mpr[2] ? (/美元|USD/.test(mpr[2]) ? "美元" : /港元|HKD/.test(mpr[2]) ? "港元" : mpr[2]) : "";
+        notes.push("最低保費 " + amt + (cu ? " " + cu : ""));
+      }
       it.data = {
         match: matchExisting(en, zh), zh: zh || en, en, cat: cat || "終身及儲蓄壽險", st: "現有產品",
         launch: launch ? launch.v : "", stop: "", remark: notes.join("\n"), rows
       };
-      const S = (f, c) => !f ? "miss" : (c === "guess" ? "warn" : "ok");
+      const Sx = (f, c) => !f ? "miss" : (c === "guess" ? "warn" : "ok");
       it.chk = [
-        { l: "產品名稱", s: (en && zh) ? S(1, nc) : (en || zh) ? "warn" : "miss", v: nev, ev: nev ? "按出現次數選取" : "" },
+        { l: "產品名稱", s: (en && zh) ? Sx(1, nc) : (en || zh) ? "warn" : "miss", v: nev, ev: nev ? "按出現次數選取" : "" },
         { l: "產品類別", s: cat ? "warn" : "miss", v: cat || "", ev: "按關鍵字推測，請核對" },
-        { l: "推出日期", s: S(launch, launch && launch.c), v: launch ? launch.v : "", ev: launch ? launch.ev : "" },
-        { l: "繳費方式", s: S(terms, terms && terms.c), v: terms ? terms.v.map(x => isNum(x) ? x + " 年" : x).join("、") : "", ev: terms ? terms.ev : "" },
-        { l: "投保年齡", s: S(age, age && age.c), v: age ? age.v[0] + "–" + age.v[1] + " 歲" : "", ev: age ? age.ev : "" },
+        { l: "推出日期", s: Sx(launch, launch && launch.c), v: launch ? launch.v : "", ev: launch ? launch.ev : "" },
+        { l: "繳費方式", s: Sx(terms, terms && terms.c), v: terms ? terms.v.map(x => isNum(x) ? x + " 年" : x).join("、") : "", ev: terms ? terms.ev : "" },
+        { l: "投保年齡", s: Sx(age, age && age.c), v: age ? age.v[0] + "–" + age.v[1] + " 歲" : "", ev: age ? age.ev : "" },
         { l: "首年佣金", s: hasComm ? (cm ? "ok" : (bands.length > 1 || !fyc ? "warn" : "ok")) : "miss", v: commTxt, ev: cm ? cm.ev : (fyc ? fyc.ev : "") }
       ];
       const core = [en || zh, launch, terms, age, hasComm].filter(Boolean).length;
@@ -1648,10 +1705,11 @@
       miss(hasComm, "找不到佣金率。部分資料冊（例如產品推出通告）本身不含佣金表；你可以手動填寫，或只新增產品、佣金率稍後補上。");
       if (!cat) it.issues.push(["warn", "未能判斷產品類別，請手動選擇。"]);
       if (bands.length > 1) it.issues.push(["warn", "偵測到特定年齡段佣金（例如高投保年齡扣減），請核對下表的年齡段與佣金率。"]);
-      if (hasComm && /(?:renewal\s+commission|續保佣金)/i.test(text)) it.issues.push(["warn", "資料冊提及續保佣金，但各年度佣金率未能自動提取，目前只填了第 1 年，請在下表補上。"]);
+      if (hasComm && /(?:renewal\s+commission|續保佣金)/i.test(S)) it.issues.push(["warn", "資料冊提及續保佣金，但各年度佣金率未能自動提取，目前只填了第 1 年，請在下表補上。"]);
       if (launch && launch.c === "guess") it.issues.push(["warn", "推出日期是按推測規則找到，請對照原文核對。"]);
-      const sm = /[^.。\n]{0,90}(?:ceased?|discontinu\w*|stop(?:ped)?\s+sell\w*|停售|停止(?:銷售|接受))[^.。\n]{0,90}/i.exec(text);
-      if (sm) {
+      // 停售提示：只看附錄一以外的內容，並略過「已停售之產品」這類核保名單
+      const sm = /[^.。\n]{0,90}(?:ceased?|discontinu\w*|stop(?:ped)?\s+sell\w*|停售|停止(?:銷售|接受))[^.。\n]{0,90}/i.exec(A ? text.replace(A, "") : text);
+      if (sm && !/已停售之產品|乙部/.test(sm[0])) {
         const dm = new RegExp(DATE_RE, "i").exec(sm[0]), sd = dm ? toYM(dm[1]) : "";
         it.issues.push(["warn", "文中提到停售：「" + sm[0].replace(/\s+/g, " ").trim() + "」" + (sd ? "（" + sd + "）" : "") + "。這通常是舊版本，不會自動套用到這個產品；如要標示舊版停售，請到「① 產品」處理。"]);
       }
@@ -1721,7 +1779,7 @@
             "<div><label>" + T("類別") + '</label><select data-i="' + i + '" data-f="cat">' + Object.keys(PFX).map(c => '<option value="' + esc(c) + '"' + (c === d.cat ? " selected" : "") + ">" + esc(catLabel(c)) + "</option>").join("") + "</select></div>" +
             "<div><label>" + T("產品狀況") + '</label><select data-i="' + i + '" data-f="st"><option value="現有產品"' + (d.st === "現有產品" ? " selected" : "") + ">" + T("現有產品") + '</option><option value="停售"' + (d.st === "停售" ? " selected" : "") + ">" + T("停售") + "</option></select></div>" +
             f("launch", "推出日期", "2026-09") + f("stop", "停售日期（停售才填）", "2026-12") +
-            '<div class="full"><label>' + T("備註（每行一項）") + '</label><textarea data-i="' + i + '" data-f="remark" style="height:80px;white-space:pre-wrap;font-family:inherit;font-size:14px;margin-top:0">' + esc(d.remark) + "</textarea></div></div>" +
+            '<div class="full"><label>' + T("備註（每行一項）") + '</label><textarea data-i="' + i + '" data-f="remark" style="height:140px;white-space:pre-wrap;font-family:inherit;font-size:14px;margin-top:0">' + esc(d.remark) + "</textarea></div></div>" +
             '<div class="subt" style="margin-top:16px">' + T("佣金率（每行 = 一個繳付年期 × 一個年齡段）") + '</div><div class="scroll"><table><thead><tr><th class="l">' + T("繳付年期") + "</th><th>" + T("年齡下限") + "</th><th>" + T("年齡上限") + '</th><th class="l">' + T("各年佣金率（%，逗號分隔）") + "</th><th></th></tr></thead><tbody>" +
             d.rows.map((r, j) => '<tr><td class="l"><input data-i="' + i + '" data-r="' + j + '" data-k="term" list="termList" value="' + esc(r.term) + '" style="width:110px"></td><td><input data-i="' + i + '" data-r="' + j + '" data-k="min" type="number" value="' + esc(r.min) + '" style="width:80px"></td><td><input data-i="' + i + '" data-r="' + j + '" data-k="max" type="number" value="' + esc(r.max) + '" style="width:80px"></td><td class="l"><input data-i="' + i + '" data-r="' + j + '" data-k="years" value="' + esc(r.years) + '" style="min-width:200px"></td><td><button class="btn danger small" data-act="delrow" data-i="' + i + '" data-r="' + j + '">' + T("刪除") + "</button></td></tr>").join("") +
             "</tbody></table></div>" +
