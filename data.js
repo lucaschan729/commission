@@ -82,6 +82,11 @@
     const WE2_COMMON = "基本計劃；整付保費；投保年齡 18–75 歲（居住國家分類組別 A+／A 最高 75 歲，B／C 最高 70 歲，另視乎體檢評級，網站只檢查 18–75 歲）；保單貨幣美元；最低保額 1,000,000 美元；佣金為整付保費之 4%；High Issue Age FYC Adjustment、Persistency & Career Benefit、Extra 10%、公積金及附加契約均不適用；FYP Credit：整付保費之 15%；首年佣金調整：組別 1 (Single Premium)";
     const WE2R_REMARK = WE2_COMMON + "；佣金頁來自「財富恆裕 2」壽險計劃文件（霞、蔚合併版）；「霞」的英文名稱待補；已停售，推出及停售日期按停售產品清單（2023-07 至 2026-08）";
     const WE2S_REMARK = WE2_COMMON + "；佣金頁來自「財富恆裕 2 · 蔚」獨立文件；已停售，推出及停售日期按停售產品清單（2022-11 至 2026-08）";
+    const GP2S_REMARK = "基本計劃；整付保費；投保年齡 15 日–80 歲；佣金為整付保費之 3.5%；High Issue Age FYC Reduction：投保年齡 65 歲以上每加大一歲減 0.1%，至 70 歲為 3%，其後維持 3% 至 80 歲；Persistency & Career Benefit、Extra 10%、公積金及附加契約不適用；FYP Credit：整付保費之 15%；VIP Club 計算 10% 整付保費；首年佣金調整：組別 1 (Single Premium)；每受保人最高累計整付保費 4,000,000 美元（與「充裕未來•盈尚」及「盈御多元貨幣計劃」整付保費共用，每 6 個月重置）；貨幣：美元／港元／人民幣／澳元／加元／英鎊／歐元／新加坡元（澳門另設澳門幣）；銷售狀態、推出及停售日期待確認";
+    const GP2R_REMARK = "基本計劃；保費繳付期 3 年、5 年或 10 年（10 年繳及歐元／新加坡元按通告 A220901 新增）；投保年齡：3 年及 5 年 15 日–75 歲，10 年 15 日–70 歲；3 年只有首年佣金 11%；5 年為第 1 年 25%、第 2 年 5%、第 3–5 年 2%；10 年為第 1 年 35%、第 2 年 10%、第 3–6 年 3%，第 7 年起的佣金文件未列，暫作沒有；High Issue Age FYC Reduction：投保年齡 65 歲以上每加大一歲，3 年減 0.3%（70–75 歲維持 9.5%）、5 年減 1%（70–75 歲維持 20%）、10 年減 1%（至 70 歲 30%）；Persistency & Career Benefit 適用；Extra 10% 適用；公積金不適用；附加契約：WP／WPCI Pro／PB／PBCI Pro 跟隨基本計劃，Expert Term Rider／Wisdom Term Rider／HS80／HB／AI／ADD／SADD／ADB 為第 1 年 46%、第 2 年 17%、第 3–6 年 5%，其他跟隨各自的佣金，網站未加入；設大額折扣（每千元基本金額調整），請輸入折扣後實際保費，佣金按折扣前或折扣後保費計算待確認；FYP Credit：3 年為首年保費之 40%、5 年 80%、10 年 100%；VIP Club 計算保費：3 年 30%、5 年 50%、10 年 100% 年繳保費；首年佣金調整：組別 3 (Regular Premium – 101 Linked and Traditional Savings)；銷售狀態、推出及停售日期待確認";
+    const BT_REMARK = "基本計劃；保費繳付期 2 年；只限年繳；投保年齡 15 日–70 歲；保單貨幣美元；最低基本金額 10,000 美元，每保單最高 200,000 美元（每名受保人最多兩份）；第 1 年 3.8%、第 2 年 0.1%；High Issue Age FYC Adjustment：受保人 60 歲以上，首年佣金就投保年齡每加大一歲減 0.1%（61 歲 3.7% 至 70 歲 2.8%），網站假設第 2 年佣金不受影響；Persistency & Career Benefit、Extra 10%、公積金及附加契約均不適用；大額折扣及健康生活折扣不適用；FYP Credit：首年保費之 30%；首年佣金調整：組別 3 (Regular Premium – 101 Linked and Traditional Savings)；銷售地點香港／澳門；PGS 22.1，小冊子編號 PTA001265.0422，推出日期暫按小冊子編號填 2022-04；銷售狀態及停售日期待確認";
+    const GP1S_REMARK = "基本計劃；整付保費；投保年齡 15 日–80 歲；佣金為整付保費之 3.5%；High Issue Age FYC Reduction：投保年齡 65 歲以上每加大一歲減 0.1%，至 75 歲為 2.5%，其後維持 2.5% 至 80 歲；Persistency & Career Benefit、Extra 10%、公積金及附加契約不適用；FYP Credit：整付保費之 15%；首年佣金調整：組別 1 (Single Premium)；每受保人最高累計整付保費 4,000,000 美元（與「充裕未來•盈尚」整付保費共用，每 6 個月重置）；貨幣：美元／港元／人民幣／澳元／加元（澳門另設澳門幣）；PGS 20.8，小冊子編號 PTA001236.0621，推出日期暫按小冊子編號填 2021-06；銷售狀態及停售日期待確認";
+    const GP1R_REMARK = "基本計劃；保費繳付期 5 年；年繳／半年繳／季繳／月繳；投保年齡 15 日–75 歲；第 1 年 25%、第 2 年 5%、第 3–5 年 2%；High Issue Age FYC Reduction：投保年齡 60 歲以上每加大一歲減 0.5%，至 70 歲為 20%；其後 70 歲以上每加大一歲減 1%（75 歲為 15%）；Persistency & Career Benefit 適用；Extra 10% 適用；公積金不適用；附加契約：WP／WPCI Pro／PB／PBCI Pro 跟隨基本計劃，Expert Term Rider 等為第 1 年 46%、第 2 年 17%、第 3–6 年 5%，其他跟隨各自的佣金，網站未加入；設大額折扣（於計算保費時適用），請輸入折扣後實際保費，佣金按折扣前或折扣後保費計算待確認；FYP Credit：首年保費之 80%；首年佣金調整：組別 3 (Regular Premium – 101 Linked and Traditional Savings)；推出日期暫按小冊子編號填 2021-06；銷售狀態及停售日期待確認";
     const DEF_P = [
       "ILP01\tAIA「兩全保」保障型投資相連壽險計劃（定期保費）\tAIA 2-in-1 Protection Linked Plan (Regular Premium)\t投資相連\tN\t0%\t2.7%\t0.3%\t7\tTrailer Fee 按基本戶口價值計算；個人續保佣金花紅及續保率適用；首年佣金調整：組別2－定期保費－人壽\t現有產品\t2023-05\t\tN\t",
       "ILP02\tAIA「兩全保」保障型投資相連壽險計劃（整付保費）\tAIA 2-in-1 Protection Linked Plan (Single Premium)\t投資相連\tN\t0%\t2.7%\t0.15%\t7\tTrailer Fee 按基本戶口價值計算（Production agent）；Direct leader 另有 0.05%；首年佣金調整：組別1－整付保費\t現有產品\t2023-05\t\tN\t",
@@ -151,6 +156,11 @@
       "SV27\tAIA「承諾您」儲蓄計劃\tAIA PromiseSaver (APS)\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + APS_REMARK + "\t停售\t2024-10\t2025-02\tN\t",
       "SV28\t「財富恆裕2 · 霞」壽險計劃\tWealth Elite 2 (WE2R)\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + WE2R_REMARK + "\t停售\t2023-07\t2026-08\tN\t",
       "SV29\t「財富恆裕2 · 蔚」壽險計劃\tWealth Elite 2 – Sapphire (WE2S)\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + WE2S_REMARK + "\t停售\t2022-11\t2026-08\tN\t",
+      "SV30\t盈御多元貨幣計劃2（整付保費）\tGlobal Power Multi-Currency Plan 2 (GP2) – Single Premium\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + GP2S_REMARK + "\t停售\t\t\tN\t",
+      "SV31\t盈御多元貨幣計劃2（3／5／10 年繳）\tGlobal Power Multi-Currency Plan 2 (GP2) – 3/5/10 Pay\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + GP2R_REMARK + "\t停售\t\t\tN\t",
+      "SV32\t「樂滿明天」儲蓄計劃\tBrighter Tomorrow (BT)\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + BT_REMARK + "\t停售\t2022-04\t\tN\t",
+      "SV33\t盈御多元貨幣計劃（整付保費）\tGlobal Power Multi-Currency Plan (GP) – Single Premium\t終身及儲蓄壽險\tN\t0%\t0%\t0%\t\t" + GP1S_REMARK + "\t停售\t2021-06\t\tN\t",
+      "SV34\t盈御多元貨幣計劃（5 年繳）\tGlobal Power Multi-Currency Plan (GP) – 5 Pay\t終身及儲蓄壽險\tY\t10%\t0%\t0%\t\t" + GP1R_REMARK + "\t停售\t2021-06\t\tN\t",
       "CI01\t「簡緻•愛伴航」保險計劃\tEssence – On Your Side Insurance Plan (EOYS)\t危疾\tY\t10%\t0%\t0%\t\t" + EO_REMARK + "\t現有產品\t2025-09\t\tN\t",
       "CI02\t「愛伴航」保險計劃2\tOn Your Side Insurance Plan 2 (OYS2)\t危疾\tY\t10%\t0%\t0%\t\t" + OY_REMARK + "\t現有產品\t2025-09\t\tN\t",
       "CI03\t「愛伴航 – 首護摯寶」保險計劃2\tOYS2FG\t危疾\tY\t10%\t0%\t0%\t\t" + OF_REMARK + "\t現有產品\t2025-09\t\tN\t",
@@ -256,6 +266,14 @@
     function gp10Rows(code) {
       const o = [code + "\t10\t0\t65\t35%" + GP10_TAIL];
       for (let a = 66; a <= 70; a++) o.push(code + "\t10\t" + a + "\t" + a + "\t" + (35 - (a - 65)) + "%" + GP10_TAIL);
+      return o;
+    }
+    function gp1Rows(code) {
+      const o = [code + "\t5\t0\t60\t25%" + P5_TAIL];
+      for (let a = 61; a <= 75; a++) {
+        const r = a <= 70 ? 25 - 0.5 * (a - 60) : 20 - (a - 70);
+        o.push(code + "\t5\t" + a + "\t" + a + "\t" + r + "%" + P5_TAIL);
+      }
       return o;
     }
     function slRows(code) {
@@ -435,6 +453,11 @@
       ],
       declRows("SV26", "5", 22, 1, 65, 70, 75, P5_TAIL),
       ["SV27\t2\t0\t70\t2%\t0%", "SV28\t整付\t18\t75\t4%", "SV29\t整付\t18\t75\t4%"],
+      flexRows("SV30", true, 65, 80),
+      gp3Rows("SV31"), flexRows("SV31", false, 65, 75), gp10Rows("SV31"),
+      declRows("SV32", "2", 3.8, 0.1, 60, 70, 70, "\t0.1%"),
+      declRows("SV33", "整付", 3.5, 0.1, 65, 75, 80, ""),
+      gp1Rows("SV34"),
       oysRows("CI01", 0, 65, 62, 55),
       oysRows("CI02", 0, 65, 62, 55),
       oysRows("CI03", 18, 45, 45, 45),
